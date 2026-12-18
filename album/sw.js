@@ -1,6 +1,6 @@
 /* Service worker del álbum: permite instalarlo como app y abrirlo aunque la señal sea débil.
    Solo guarda la "cáscara" de la app; las fotos y los datos siempre vienen de Supabase. */
-const CACHE = 'album-jm-v3';
+const CACHE = 'album-jm-v4';
 const SHELL = ['./', './index.html', './config.js', './manifest.webmanifest', './icono-192.png', './icono-512.png',
   '../img/sello.webp', '../img/sello-sm.webp', '../img/sobre-textura.jpg'];
 

@@ -1031,6 +1031,14 @@ addEventListener('DOMContentLoaded', () => {
     ['pointermove','touchstart'].forEach(ev => w.addEventListener(ev, wake, {passive:true}));
 
     /* Calidad: arranca en HD (liviano, inmediato) y el botón 4K pasa al original en el mismo punto */
+    /* Si la copia liviana aún no está, pasar a la de respaldo (una sola vez) */
+    if(q && q.alt){
+      v.addEventListener('error', () => {
+        if(v.dataset.stopped || !q.alt || v.currentSrc.indexOf(q.alt) >= 0 || /_4K\.mp4/.test(v.currentSrc)) return;
+        const t = v.currentTime; q.hd = q.alt; q.alt = null;
+        v.src = q.hd; v.addEventListener('loadedmetadata', () => { if(t) v.currentTime = t; v.play().catch(() => {}); }, {once:true});
+      });
+    }
     const qb = w.querySelector('button.vp-q');
     if(qb){
       let is4k = false, slowT;
@@ -1072,7 +1080,9 @@ addEventListener('DOMContentLoaded', () => {
     stage.textContent = '';
     if(r.tipo === 'video'){
       const g = GRANDES[r.ruta];
-      stage.appendChild(g ? player(g.hd, pub(r.miniatura), {hd:g.hd, uhd:hevcOk ? g.uhd : null}) : player(videoSrc(r), pub(r.miniatura)));
+      /* Arranca con la copia liviana 720p de Supabase (carga con cualquier señal); si aún no existe, la HD de GitHub */
+      const lite = pub(r.ruta.replace(/\.mp4$/, '-hd.mp4'));
+      stage.appendChild(g ? player(lite, pub(r.miniatura), {hd:lite, alt:g.hd, uhd:hevcOk ? g.uhd : null}) : player(videoSrc(r), pub(r.miniatura)));
     }else{
       const img = new Image();
       img.onerror = () => { img.onerror = null; img.src = pub(r.miniatura); };
