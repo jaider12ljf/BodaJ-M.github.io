@@ -9,16 +9,16 @@ window.ALBUM_CONFIG = {
 };
 
 /* Tomas grandes (dron 4K) alojadas en GitHub Releases porque Supabase gratis solo acepta 50 MB por archivo.
-   original = archivo tal cual salió del dron (HEVC); h264 = copia para navegadores que no reproducen HEVC.
+   original = archivo tal cual salió del dron (HEVC); h264 = copia 1080p H.264 solo para navegadores que no reproducen HEVC (p. ej. Chrome en PC sin HEVC).
    La descarga siempre da el original. */
 window.ALBUM_GRANDES = {
-  'r/dron-0013.mp4': {original:'https://github.com/jaider12ljf/BodaJ-M.github.io/releases/download/dron-boda/DJI_20261217113820_0013_D.MP4', h264:'https://github.com/jaider12ljf/BodaJ-M.github.io/releases/download/dron-boda/DJI_20261217113820_0013_D_H264.mp4'},
-  'r/dron-0014.mp4': {original:'https://github.com/jaider12ljf/BodaJ-M.github.io/releases/download/dron-boda/DJI_20261217114033_0014_D.MP4', h264:'https://github.com/jaider12ljf/BodaJ-M.github.io/releases/download/dron-boda/DJI_20261217114033_0014_D_H264.mp4'},
-  'r/dron-0015.mp4': {original:'https://github.com/jaider12ljf/BodaJ-M.github.io/releases/download/dron-boda/DJI_20261217200149_0015_D.MP4', h264:'https://github.com/jaider12ljf/BodaJ-M.github.io/releases/download/dron-boda/DJI_20261217200149_0015_D_H264.mp4'},
-  'r/dron-0016.mp4': {original:'https://github.com/jaider12ljf/BodaJ-M.github.io/releases/download/dron-boda/DJI_20261217200637_0016_D.MP4', h264:'https://github.com/jaider12ljf/BodaJ-M.github.io/releases/download/dron-boda/DJI_20261217200637_0016_D_H264.mp4'},
-  'r/dron-0017.mp4': {original:'https://github.com/jaider12ljf/BodaJ-M.github.io/releases/download/dron-boda/DJI_20261217200923_0017_D.MP4', h264:'https://github.com/jaider12ljf/BodaJ-M.github.io/releases/download/dron-boda/DJI_20261217200923_0017_D_H264.mp4'},
-  'r/dron-0019.mp4': {original:'https://github.com/jaider12ljf/BodaJ-M.github.io/releases/download/dron-boda/DJI_20261217201049_0019_D.MP4', h264:'https://github.com/jaider12ljf/BodaJ-M.github.io/releases/download/dron-boda/DJI_20261217201049_0019_D_H264.mp4'},
-  'r/dron-0021.mp4': {original:'https://github.com/jaider12ljf/BodaJ-M.github.io/releases/download/dron-boda/DJI_20261217203701_0021_D.MP4', h264:'https://github.com/jaider12ljf/BodaJ-M.github.io/releases/download/dron-boda/DJI_20261217203701_0021_D_H264.mp4'},
-  'r/dron-0022.mp4': {original:'https://github.com/jaider12ljf/BodaJ-M.github.io/releases/download/dron-boda/DJI_20261217204027_0022_D.MP4', h264:'https://github.com/jaider12ljf/BodaJ-M.github.io/releases/download/dron-boda/DJI_20261217204027_0022_D_H264.mp4'},
-  'r/dron-0023.mp4': {original:'https://github.com/jaider12ljf/BodaJ-M.github.io/releases/download/dron-boda/DJI_20261217204442_0023_D.MP4', h264:'https://github.com/jaider12ljf/BodaJ-M.github.io/releases/download/dron-boda/DJI_20261217204442_0023_D_H264.mp4'},
+  'r/dron-0013.mp4': {original:'https://github.com/jaider12ljf/BodaJ-M.github.io/releases/download/dron-boda/DJI_20261217113820_0013_D.MP4', h264:'https://github.com/jaider12ljf/BodaJ-M.github.io/releases/download/dron-boda/DJI_20261217113820_0013_D_1080.mp4'},
+  'r/dron-0014.mp4': {original:'https://github.com/jaider12ljf/BodaJ-M.github.io/releases/download/dron-boda/DJI_20261217114033_0014_D.MP4', h264:'https://github.com/jaider12ljf/BodaJ-M.github.io/releases/download/dron-boda/DJI_20261217114033_0014_D_1080.mp4'},
+  'r/dron-0015.mp4': {original:'https://github.com/jaider12ljf/BodaJ-M.github.io/releases/download/dron-boda/DJI_20261217200149_0015_D.MP4', h264:'https://github.com/jaider12ljf/BodaJ-M.github.io/releases/download/dron-boda/DJI_20261217200149_0015_D_1080.mp4'},
+  'r/dron-0016.mp4': {original:'https://github.com/jaider12ljf/BodaJ-M.github.io/releases/download/dron-boda/DJI_20261217200637_0016_D.MP4', h264:'https://github.com/jaider12ljf/BodaJ-M.github.io/releases/download/dron-boda/DJI_20261217200637_0016_D_1080.mp4'},
+  'r/dron-0017.mp4': {original:'https://github.com/jaider12ljf/BodaJ-M.github.io/releases/download/dron-boda/DJI_20261217200923_0017_D.MP4', h264:'https://github.com/jaider12ljf/BodaJ-M.github.io/releases/download/dron-boda/DJI_20261217200923_0017_D_1080.mp4'},
+  'r/dron-0019.mp4': {original:'https://github.com/jaider12ljf/BodaJ-M.github.io/releases/download/dron-boda/DJI_20261217201049_0019_D.MP4', h264:'https://github.com/jaider12ljf/BodaJ-M.github.io/releases/download/dron-boda/DJI_20261217201049_0019_D_1080.mp4'},
+  'r/dron-0021.mp4': {original:'https://github.com/jaider12ljf/BodaJ-M.github.io/releases/download/dron-boda/DJI_20261217203701_0021_D.MP4', h264:'https://github.com/jaider12ljf/BodaJ-M.github.io/releases/download/dron-boda/DJI_20261217203701_0021_D_1080.mp4'},
+  'r/dron-0022.mp4': {original:'https://github.com/jaider12ljf/BodaJ-M.github.io/releases/download/dron-boda/DJI_20261217204027_0022_D.MP4', h264:'https://github.com/jaider12ljf/BodaJ-M.github.io/releases/download/dron-boda/DJI_20261217204027_0022_D_1080.mp4'},
+  'r/dron-0023.mp4': {original:'https://github.com/jaider12ljf/BodaJ-M.github.io/releases/download/dron-boda/DJI_20261217204442_0023_D.MP4', h264:'https://github.com/jaider12ljf/BodaJ-M.github.io/releases/download/dron-boda/DJI_20261217204442_0023_D_1080.mp4'},
 };
