@@ -449,14 +449,51 @@ addEventListener('DOMContentLoaded', () => {
   $('#sheetX').addEventListener('click', () => { if(!uploading) sheet.close(); });
   sheet.addEventListener('cancel', e => { if(uploading) e.preventDefault(); });
 
-  /* Imagen → JPEG redimensionado (y miniatura) */
+  /* Imagen → JPEG redimensionado (y miniatura).
+     Se prueban varias formas de leer la foto porque cada celular falla distinto:
+     algunos navegadores no aceptan opciones en createImageBitmap y Chrome/Android
+     no abre HEIC (fotos de iPhone): para esas se carga heic2any solo cuando hace falta. */
+  const isHeic = f => /hei[cf]/i.test(f.type) || /\.(heic|heif)$/i.test(f.name || '');
+  function viaImg(blob){
+    return new Promise((resolve, reject) => {
+      const url = URL.createObjectURL(blob);
+      const img = new Image();
+      img.onload = () => { URL.revokeObjectURL(url); img.naturalWidth ? resolve(img) : reject(new Error('vacía')); };
+      img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('no abre')); };
+      img.src = url;
+    });
+  }
+  let heicLib = null;
+  function loadHeic(){
+    return heicLib || (heicLib = new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = 'heic2any.min.js';
+      s.onload = () => window.heic2any ? resolve(window.heic2any) : reject(new Error('heic2any'));
+      s.onerror = () => { heicLib = null; reject(new Error('heic2any')); };
+      document.head.appendChild(s);
+    }));
+  }
+  async function decode(f){
+    try{ return await createImageBitmap(f, {imageOrientation:'from-image'}); }catch{}
+    try{ return await createImageBitmap(f); }catch{}
+    try{ return await viaImg(f); }catch{}
+    if(isHeic(f)){
+      const conv = await (await loadHeic())({blob:f, toType:'image/jpeg', quality:.9});
+      const jpg = Array.isArray(conv) ? conv[0] : conv;
+      try{ return await createImageBitmap(jpg, {imageOrientation:'from-image'}); }catch{}
+      return await viaImg(jpg);
+    }
+    throw new Error('No se pudo leer la imagen');
+  }
   async function toJpeg(src, max, q){
-    const bmp = src instanceof ImageBitmap ? src : await createImageBitmap(src, {imageOrientation:'from-image'});
-    const k = Math.min(1, max / Math.max(bmp.width, bmp.height));
+    const bmp = (src instanceof Blob) ? await decode(src) : src;
+    const bw = bmp.naturalWidth || bmp.width, bh = bmp.naturalHeight || bmp.height;
+    const k = Math.min(1, max / Math.max(bw, bh));
     const c = document.createElement('canvas');
-    c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+    c.width = Math.round(bw * k); c.height = Math.round(bh * k);
     c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
     const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', q));
+    if(!blob) throw new Error('Sin memoria para convertir');
     return {blob, w:c.width, h:c.height, bmp};
   }
   function videoThumb(file){
@@ -475,7 +512,7 @@ addEventListener('DOMContentLoaded', () => {
         c.toBlob(b => { URL.revokeObjectURL(url); resolve(b ? {blob:b, w:v.videoWidth, h:v.videoHeight} : null); }, 'image/jpeg', .8);
       };
       v.src = url;
-      setTimeout(fail, 8000);
+      setTimeout(fail, 15000);
     });
   }
   function placeholderThumb(){
@@ -567,6 +604,7 @@ addEventListener('DOMContentLoaded', () => {
       stage.appendChild(v);
     }else{
       const img = new Image();
+      img.onerror = () => { img.onerror = null; img.src = pub(r.miniatura); };
       img.src = pub(r.ruta);
       img.alt = 'Foto de ' + r.invitado;
       stage.appendChild(img);
