@@ -139,6 +139,27 @@ dialog::backdrop{background:rgba(10,18,30,.55);-webkit-backdrop-filter:blur(4px)
 .v-meta small{font:500 12px/1.4 var(--sans);color:rgba(247,241,230,.7)}
 .v-stage{position:absolute;inset:72px 10px 88px;display:grid;place-items:center}
 .v-stage img,.v-stage video{max-width:100%;max-height:100%;border-radius:8px}
+/* Reproductor propio (sin los controles del navegador) */
+.vp{position:relative;display:grid;place-items:center;max-width:100%;max-height:100%;width:100%;height:100%}
+.vp video{display:block;width:auto;height:auto;max-width:100%;max-height:100%;background:#000;cursor:pointer}
+.vp video::-webkit-media-controls{display:none!important}
+.vp-big{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:grid;place-items:center;width:76px;height:76px;border-radius:50%;border:1px solid rgba(241,217,167,.55);background:rgba(13,24,40,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:var(--champ);transition:opacity .35s var(--ease),transform .35s var(--ease)}
+.vp-big svg{width:30px;height:30px;margin-left:4px}
+.vp.playing .vp-big{opacity:0;transform:translate(-50%,-50%) scale(.85);pointer-events:none}
+.vp-bar{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);width:min(560px,calc(100% - 24px));display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:999px;background:rgba(13,24,40,.62);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid rgba(241,217,167,.2);color:var(--ivory);transition:opacity .35s var(--ease)}
+.vp.playing.idle .vp-bar{opacity:0;pointer-events:none}
+.vp.playing.idle video{cursor:none}
+.vp-btn{display:grid;place-items:center;flex:none;width:36px;height:36px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--ivory)}
+.vp-btn:hover{color:var(--champ)}
+.vp-btn svg{width:18px;height:18px}
+.vp-time{flex:none;font:500 11px/1 var(--sans);letter-spacing:.04em;color:rgba(247,241,230,.8);font-variant-numeric:tabular-nums}
+.vp-seek{flex:1;min-width:40px;height:24px;margin:0;background:transparent;-webkit-appearance:none;appearance:none;cursor:pointer;--p:0%}
+.vp-seek::-webkit-slider-runnable-track{height:4px;border-radius:4px;background:linear-gradient(90deg,var(--champ) var(--p),rgba(247,241,230,.25) var(--p))}
+.vp-seek::-moz-range-track{height:4px;border-radius:4px;background:linear-gradient(90deg,var(--champ) var(--p),rgba(247,241,230,.25) var(--p))}
+.vp-seek::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;margin-top:-5px;border-radius:50%;background:var(--champ);border:0}
+.vp-seek::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--champ);border:0}
+.vp-load{position:absolute;left:50%;top:50%;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;border:2px solid rgba(241,217,167,.25);border-top-color:var(--champ);animation:spin 1s linear infinite;pointer-events:none}
+@keyframes spin{to{transform:rotate(360deg)}}
 .vbtn{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;border:1px solid rgba(241,217,167,.35);background:rgba(255,255,255,.05);color:var(--ivory)}
 .vbtn svg{width:20px;height:20px}
 .v-nav{display:flex;gap:10px}
@@ -163,6 +184,10 @@ dialog::backdrop{background:rgba(10,18,30,.55);-webkit-backdrop-filter:blur(4px)
     <symbol id="i-r" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-dl" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12M7 11l5 5 5-5M5 20h14"/></g></symbol>
     <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor"/></symbol>
+    <symbol id="i-vol" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 010 6M18 6.5a7.5 7.5 0 010 11"/></g></symbol>
+    <symbol id="i-mute" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></g></symbol>
+    <symbol id="i-full" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   </defs>
 </svg>
 
@@ -591,6 +616,73 @@ addEventListener('DOMContentLoaded', () => {
   /* ---------- Visor ---------- */
   const viewer = $('#viewer');
   let cur = 0;
+  const ico = id => '<svg aria-hidden="true"><use href="#' + id + '"/></svg>';
+  const mmss = s => { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+  /* Reproductor propio: sin los controles del navegador, con el estilo del álbum */
+  function player(src, poster){
+    const w = document.createElement('div');
+    w.className = 'vp';
+    w.innerHTML = '<video playsinline webkit-playsinline preload="metadata"></video>' +
+      '<button class="vp-big" type="button" aria-label="Reproducir">' + ico('i-play') + '</button>' +
+      '<div class="vp-load" hidden></div>' +
+      '<div class="vp-bar">' +
+        '<button class="vp-btn vp-pp" type="button" aria-label="Reproducir">' + ico('i-play') + '</button>' +
+        '<span class="vp-time vp-cur">0:00</span>' +
+        '<input class="vp-seek" type="range" min="0" max="1000" value="0" step="1" aria-label="Avance del video">' +
+        '<span class="vp-time vp-dur">0:00</span>' +
+        '<button class="vp-btn vp-mute" type="button" aria-label="Silenciar">' + ico('i-vol') + '</button>' +
+        '<button class="vp-btn vp-fs" type="button" aria-label="Pantalla completa">' + ico('i-full') + '</button>' +
+      '</div>';
+    const v = w.querySelector('video'), big = w.querySelector('.vp-big'), pp = w.querySelector('.vp-pp');
+    const seek = w.querySelector('.vp-seek'), cur = w.querySelector('.vp-cur'), dur = w.querySelector('.vp-dur');
+    const mute = w.querySelector('.vp-mute'), fs = w.querySelector('.vp-fs'), load = w.querySelector('.vp-load');
+    v.poster = poster; v.src = src; v.controls = false;
+    let idleT, dragging = false;
+    const toggle = () => { v.paused || v.ended ? v.play().catch(() => {}) : v.pause(); };
+    const wake = () => { w.classList.remove('idle'); clearTimeout(idleT); if(!v.paused) idleT = setTimeout(() => w.classList.add('idle'), 2500); };
+    const paint = () => {
+      const p = v.duration ? v.currentTime / v.duration : 0;
+      if(!dragging) seek.value = Math.round(p * 1000);
+      seek.style.setProperty('--p', (seek.value / 10) + '%');
+      cur.textContent = mmss(v.currentTime);
+    };
+    const state = () => {
+      const on = !v.paused && !v.ended;
+      w.classList.toggle('playing', on);
+      pp.innerHTML = ico(on ? 'i-pause' : 'i-play');
+      pp.setAttribute('aria-label', on ? 'Pausar' : 'Reproducir');
+      wake();
+    };
+    v.addEventListener('click', toggle);
+    big.addEventListener('click', toggle);
+    pp.addEventListener('click', toggle);
+    v.addEventListener('play', state); v.addEventListener('pause', state); v.addEventListener('ended', state);
+    v.addEventListener('loadedmetadata', () => { dur.textContent = mmss(v.duration); paint(); });
+    v.addEventListener('timeupdate', paint);
+    v.addEventListener('waiting', () => { load.hidden = false; });
+    ['playing','canplay','pause'].forEach(ev => v.addEventListener(ev, () => { load.hidden = true; }));
+    seek.addEventListener('input', () => {
+      dragging = true;
+      if(v.duration) v.currentTime = seek.value / 1000 * v.duration;
+      seek.style.setProperty('--p', (seek.value / 10) + '%');
+      cur.textContent = mmss(seek.value / 1000 * (v.duration || 0));
+    });
+    seek.addEventListener('change', () => { dragging = false; });
+    /* Que arrastrar la barra no pase a la foto siguiente */
+    ['touchstart','touchend'].forEach(ev => w.querySelector('.vp-bar').addEventListener(ev, e => e.stopPropagation(), {passive:true}));
+    mute.addEventListener('click', () => {
+      v.muted = !v.muted;
+      mute.innerHTML = ico(v.muted ? 'i-mute' : 'i-vol');
+      mute.setAttribute('aria-label', v.muted ? 'Activar sonido' : 'Silenciar');
+    });
+    fs.addEventListener('click', () => {
+      if(document.fullscreenElement) document.exitFullscreen();
+      else if(w.requestFullscreen) w.requestFullscreen().catch(() => {});
+      else if(v.webkitEnterFullscreen) v.webkitEnterFullscreen();
+    });
+    ['pointermove','touchstart'].forEach(ev => w.addEventListener(ev, wake, {passive:true}));
+    return w;
+  }
   function showItem(i){
     const list = visible();
     if(!list.length) return;
@@ -599,9 +691,7 @@ addEventListener('DOMContentLoaded', () => {
     const stage = $('#vStage');
     stage.textContent = '';
     if(r.tipo === 'video'){
-      const v = document.createElement('video');
-      v.src = pub(r.ruta); v.controls = true; v.playsInline = true; v.poster = pub(r.miniatura);
-      stage.appendChild(v);
+      stage.appendChild(player(pub(r.ruta), pub(r.miniatura)));
     }else{
       const img = new Image();
       img.onerror = () => { img.onerror = null; img.src = pub(r.miniatura); };
