@@ -140,8 +140,8 @@ dialog::backdrop{background:rgba(10,18,30,.55);-webkit-backdrop-filter:blur(4px)
 .v-stage{position:absolute;inset:72px 10px 88px;display:grid;place-items:center}
 .v-stage img,.v-stage video{max-width:100%;max-height:100%;border-radius:8px}
 /* Reproductor propio (sin los controles del navegador) */
-.vp{position:relative;display:grid;place-items:center;max-width:100%;max-height:100%;width:100%;height:100%}
-.vp video{display:block;width:auto;height:auto;max-width:100%;max-height:100%;background:#000;cursor:pointer}
+.vp{position:absolute;inset:0;overflow:hidden}
+.v-stage .vp video{position:absolute;inset:0;display:block;width:100%;height:100%;max-width:none;max-height:none;object-fit:contain;background:transparent;border-radius:0;cursor:pointer}
 .vp video::-webkit-media-controls{display:none!important}
 .vp-big{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:grid;place-items:center;width:76px;height:76px;border-radius:50%;border:1px solid rgba(241,217,167,.55);background:rgba(13,24,40,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:var(--champ);transition:opacity .35s var(--ease),transform .35s var(--ease)}
 .vp-big svg{width:30px;height:30px;margin-left:4px}
