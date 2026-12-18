@@ -351,6 +351,11 @@ addEventListener('DOMContentLoaded', () => {
   db = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseKey, {auth:{persistSession:false}});
   base = cfg.supabaseUrl.replace(/\/$/, '') + '/storage/v1/object/public/album/';
   const pub = path => base + path;
+  /* Videos grandes (dron): el original si el navegador reproduce HEVC, si no la copia H.264 */
+  const GRANDES = window.ALBUM_GRANDES || {};
+  const hevcOk = (() => { try{ return !!document.createElement('video').canPlayType('video/mp4; codecs="hvc1"'); }catch{ return false; } })();
+  const videoSrc = r => { const g = GRANDES[r.ruta]; return g ? (hevcOk ? g.original : g.h264) : pub(r.ruta); };
+  const original = r => (GRANDES[r.ruta] || {}).original || pub(r.ruta);
 
   /* ---------- Galería ---------- */
   const fmt = new Intl.DateTimeFormat('es-CO', {day:'numeric', month:'short', hour:'numeric', minute:'2-digit'});
@@ -726,7 +731,7 @@ addEventListener('DOMContentLoaded', () => {
     const stage = $('#vStage');
     stage.textContent = '';
     if(r.tipo === 'video'){
-      stage.appendChild(player(pub(r.ruta), pub(r.miniatura)));
+      stage.appendChild(player(videoSrc(r), pub(r.miniatura)));
     }else{
       const img = new Image();
       img.onerror = () => { img.onerror = null; img.src = pub(r.miniatura); };
@@ -767,6 +772,14 @@ addEventListener('DOMContentLoaded', () => {
     const dl = $('#vDl');
     if(dl.disabled) return;
     dl.disabled = true;
+    if(GRANDES[r.ruta]){
+      /* Archivo pesado: se descarga directo (sin pasar por la memoria del celular) y en su calidad original */
+      const a = Object.assign(document.createElement('a'), {href:original(r), rel:'noopener'});
+      document.body.appendChild(a); a.click(); a.remove();
+      toast('Descargando la toma original…');
+      setTimeout(() => { dl.disabled = false; }, 1500);
+      return;
+    }
     try{
       const res = await fetch(pub(r.ruta));
       const blob = await res.blob();
