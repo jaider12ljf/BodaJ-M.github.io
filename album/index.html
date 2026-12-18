@@ -15,6 +15,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Álbum J&amp;M">
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://github.com">
+<link rel="preconnect" href="https://release-assets.githubusercontent.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Montserrat:wght@400;500;600&family=Playfair+Display:ital,wght@0,400;1,400&display=swap">
 <script src="config.js"></script>
@@ -155,6 +157,9 @@ dialog::backdrop{background:rgba(10,18,30,.55);-webkit-backdrop-filter:blur(4px)
 .vp-btn{display:grid;place-items:center;flex:none;width:36px;height:36px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--ivory)}
 .vp-btn:hover{color:var(--champ)}
 .vp-btn svg{width:18px;height:18px}
+.vp-q{flex:none;min-width:38px;height:26px;padding:0 8px;border-radius:7px;border:1px solid rgba(241,217,167,.5);background:transparent;color:var(--ivory);font:700 10.5px/1 var(--sans);letter-spacing:.08em;display:inline-grid;place-items:center}
+.vp-q.on{background:var(--champ);border-color:var(--champ);color:var(--navy)}
+.vp-q-off{opacity:.55;cursor:help}
 .vp-time{flex:none;font:500 11px/1 var(--sans);letter-spacing:.04em;color:rgba(247,241,230,.8);font-variant-numeric:tabular-nums}
 .vp-seek{flex:1;min-width:40px;height:24px;margin:0;background:transparent;-webkit-appearance:none;appearance:none;cursor:pointer;--p:0%}
 .vp-seek::-webkit-slider-runnable-track{height:4px;border-radius:4px;background:linear-gradient(90deg,var(--champ) var(--p),rgba(247,241,230,.25) var(--p))}
@@ -189,6 +194,25 @@ dialog::backdrop{background:rgba(10,18,30,.55);-webkit-backdrop-filter:blur(4px)
 .notes-empty{margin:14px var(--gutter) 0;padding:22px;border:1px dashed rgba(169,129,74,.45);border-radius:18px;text-align:center;color:var(--muted)}
 .field textarea{width:100%;min-height:140px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:#fff;font:400 16px/1.5 var(--sans);resize:vertical}
 .field textarea:focus{outline:2px solid var(--gold);outline-offset:1px}
+.rec{display:flex;align-items:center;gap:14px;padding:12px 14px;border:1px solid var(--line);border-radius:16px;background:#fff}
+.rec-btn{display:grid;place-items:center;flex:none;width:52px;height:52px;border-radius:50%;border:0;background:var(--navy);color:var(--champ);transition:transform .2s var(--ease)}
+.rec-btn svg{width:22px;height:22px}
+.rec-btn:active{transform:scale(.94)}
+.rec.on .rec-btn{background:#a0342b;color:#fff;animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 10px rgba(160,52,43,.15)}}
+.rec-info{flex:1;min-width:0}
+.rec-info b{display:block;font:600 13px/1.3 var(--sans)}
+.rec-info small{display:block;margin-top:2px;font:500 12px/1.3 var(--sans);color:var(--muted)}
+.rec-del{flex:none;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:transparent;font:600 11px/1 var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+#recPreview:not(:empty){margin-top:10px}
+/* Reproductor de notas de voz */
+.ap{display:flex;align-items:center;gap:10px;padding:8px 12px 8px 8px;border-radius:999px;background:var(--paper);border:1px solid rgba(169,129,74,.3)}
+.ap button{display:grid;place-items:center;flex:none;width:36px;height:36px;padding:0;border:0;border-radius:50%;background:var(--navy);color:var(--champ)}
+.ap button svg{width:15px;height:15px}
+.ap .ap-bar{position:relative;flex:1;height:4px;border-radius:4px;background:rgba(42,36,32,.12);overflow:hidden;cursor:pointer}
+.ap .ap-bar i{position:absolute;inset:0 auto 0 0;width:0;background:var(--gold)}
+.ap .ap-t{flex:none;font:500 11px/1 var(--sans);color:var(--muted);font-variant-numeric:tabular-nums}
+.note .ap{margin-bottom:12px}
 .chars{display:block;margin-top:6px;text-align:right;font:500 11px/1 var(--sans);color:var(--muted)}
 .toast{position:fixed;left:50%;bottom:96px;z-index:200;transform:translate(-50%,10px);padding:12px 20px;border-radius:999px;background:var(--navy);color:var(--ivory);font:500 14px/1.3 var(--sans);opacity:0;pointer-events:none;transition:opacity .35s,transform .35s}
 .toast.on{opacity:1;transform:translate(-50%,0)}
@@ -200,6 +224,8 @@ dialog::backdrop{background:rgba(10,18,30,.55);-webkit-backdrop-filter:blur(4px)
   <defs>
     <symbol id="i-up" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 15v3.5A2.5 2.5 0 006.5 21h11a2.5 2.5 0 002.5-2.5V15"/></g></symbol>
     <symbol id="i-pen" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></g></symbol>
+    <symbol id="i-mic" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0013 0M12 17.5V21"/></g></symbol>
+    <symbol id="i-stop" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor"/></symbol>
     <symbol id="i-cam" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.6"/></g></symbol>
     <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
     <symbol id="i-l" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
@@ -318,8 +344,17 @@ dialog::backdrop{background:rgba(10,18,30,.55);-webkit-backdrop-filter:blur(4px)
     </div>
     <div class="field">
       <label for="noteText">Tu mensaje</label>
-      <textarea id="noteText" maxlength="600" placeholder="Un deseo, un consejo, una bendición…" required></textarea>
+      <textarea id="noteText" maxlength="600" placeholder="Un deseo, un consejo, una bendición…"></textarea>
       <span class="chars nums" id="noteChars">0 / 600</span>
+    </div>
+    <div class="field" id="recField" hidden>
+      <span class="lab">Nota de voz</span>
+      <div class="rec" id="rec">
+        <button class="rec-btn" type="button" id="recBtn" aria-label="Grabar nota de voz"><svg aria-hidden="true"><use href="#i-mic"/></svg></button>
+        <div class="rec-info"><b id="recState">Toca el micrófono para grabar</b><small class="nums" id="recTime">Hasta 3 minutos</small></div>
+        <button class="rec-del" type="button" id="recDel" hidden>Borrar</button>
+      </div>
+      <div id="recPreview"></div>
     </div>
     <p class="msg" id="noteMsg" role="status" aria-live="polite"></p>
     <button class="btn btn-navy" type="submit" id="noteSend">Enviar mensaje</button>
@@ -419,11 +454,12 @@ addEventListener('DOMContentLoaded', () => {
   /* Videos grandes (dron): el original si el navegador reproduce HEVC, si no la copia H.264 */
   const GRANDES = window.ALBUM_GRANDES || {};
   const hevcOk = (() => { try{ return !!document.createElement('video').canPlayType('video/mp4; codecs="hvc1"'); }catch{ return false; } })();
-  const videoSrc = r => { const g = GRANDES[r.ruta]; return g ? (hevcOk ? g.original : g.h264) : pub(r.ruta); };
+  const videoSrc = r => pub(r.ruta);
   const original = r => (GRANDES[r.ruta] || {}).original || pub(r.ruta);
   /* Lo que sube el equipo (tomas de dron) lleva sello propio */
-  const esAdmin = r => /^r\/dron-/.test(r.ruta);
-  const sello = r => r.tipo === 'video' ? 'Admin · Dron 4K' : 'Admin · Dron';
+  const DUENO = 'jaider silva';
+  const esAdmin = r => /^r\/dron-/.test(r.ruta) || String(r.invitado || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '') === DUENO;
+  const sello = r => /^r\/dron-/.test(r.ruta) ? (r.tipo === 'video' ? 'Dueño · Dron 4K' : 'Dueño · Dron') : 'Dueño';
 
   /* ---------- Galería ---------- */
   const fmt = new Intl.DateTimeFormat('es-CO', {day:'numeric', month:'short', hour:'numeric', minute:'2-digit'});
@@ -534,16 +570,18 @@ addEventListener('DOMContentLoaded', () => {
   function noteCard(n){
     const f = document.createElement('figure');
     f.className = 'note';
-    const p = document.createElement('p'); p.textContent = n.texto;
+    const p = document.createElement('p'); p.textContent = n.texto || '';
     const ft = document.createElement('footer'); ft.textContent = n.invitado;
     const sm = document.createElement('small'); sm.textContent = fmtNote.format(new Date(n.created_at));
     ft.appendChild(sm);
-    f.append(p, ft);
-    if(n.texto.length > 220 || n.texto.split('\n').length > 6){
+    if(n.audio) f.appendChild(audioPill(pub(n.audio), n.segundos));
+    if(n.texto) f.appendChild(p);
+    f.appendChild(ft);
+    if((n.texto || '').length > 220 || (n.texto || '').split('\n').length > 6){
       f.classList.add('largo'); f.tabIndex = 0; f.setAttribute('role', 'button');
       f.setAttribute('aria-label', 'Leer el mensaje completo de ' + n.invitado);
       const open = () => { $('#noteReadWho').textContent = n.invitado; $('#noteReadText').textContent = n.texto; $('#noteRead').showModal(); };
-      f.addEventListener('click', open);
+      f.addEventListener('click', e => { if(!e.target.closest('.ap')) open(); });
       f.addEventListener('keydown', e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); open(); } });
     }
     return f;
@@ -575,8 +613,110 @@ addEventListener('DOMContentLoaded', () => {
     const {data} = await q; if(data) addNotes(data);
   }, 45000);
 
+  /* Mini reproductor de notas de voz (sin controles del navegador; uno suena a la vez) */
+  let apActive = null;
+  function audioPill(url, secs){
+    const w = document.createElement('div');
+    w.className = 'ap';
+    w.innerHTML = '<button type="button" aria-label="Escuchar nota de voz">' + ico('i-play') + '</button><span class="ap-bar"><i></i></span><span class="ap-t">' + (secs ? mmss(secs) : '0:00') + '</span>';
+    const btn = w.querySelector('button'), bar = w.querySelector('.ap-bar'), fill = bar.querySelector('i'), t = w.querySelector('.ap-t');
+    let a = null;
+    const ensure = () => {
+      if(a) return a;
+      a = new Audio(); a.preload = 'auto'; a.src = url;
+      a.addEventListener('timeupdate', () => { const d = a.duration && isFinite(a.duration) ? a.duration : secs || 0; fill.style.width = d ? Math.min(100, a.currentTime / d * 100) + '%' : '0'; t.textContent = mmss(a.currentTime); });
+      const ui = () => { const on = !a.paused && !a.ended; btn.innerHTML = ico(on ? 'i-pause' : 'i-play'); btn.setAttribute('aria-label', on ? 'Pausar' : 'Escuchar nota de voz'); };
+      a.addEventListener('play', ui); a.addEventListener('pause', ui);
+      a.addEventListener('ended', () => { ui(); fill.style.width = '0'; t.textContent = secs ? mmss(secs) : mmss(a.duration); });
+      a.addEventListener('error', () => { t.textContent = 'No se pudo abrir'; });
+      return a;
+    };
+    btn.addEventListener('click', e => {
+      e.stopPropagation();
+      const au = ensure();
+      if(au.paused){ if(apActive && apActive !== au) apActive.pause(); apActive = au; au.play().catch(() => {}); } else au.pause();
+    });
+    bar.addEventListener('click', e => {
+      e.stopPropagation();
+      const au = ensure(), r = bar.getBoundingClientRect(), d = au.duration && isFinite(au.duration) ? au.duration : secs;
+      if(d) au.currentTime = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * d;
+    });
+    return w;
+  }
+
+  /* Grabación de notas de voz */
+  const REC_MAX = 180;
+  const recTypes = ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus'];
+  const recType = window.MediaRecorder && MediaRecorder.isTypeSupported ? recTypes.find(t => MediaRecorder.isTypeSupported(t)) : null;
+  const canRec = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
+  if(canRec) $('#recField').hidden = false;
+  let recorder = null, recStream = null, recChunks = [], recStart = 0, recTimer = null, recBlob = null, recSecs = 0, recUrl = null;
+  function recUI(state){
+    $('#rec').classList.toggle('on', state === 'on');
+    $('#recBtn').innerHTML = ico(state === 'on' ? 'i-stop' : 'i-mic');
+    $('#recBtn').setAttribute('aria-label', state === 'on' ? 'Detener grabación' : 'Grabar nota de voz');
+    $('#recState').textContent = state === 'on' ? 'Grabando… toca para terminar' : state === 'ok' ? 'Nota de voz lista' : 'Toca el micrófono para grabar';
+    $('#recDel').hidden = state !== 'ok';
+    if(state !== 'on') $('#recTime').textContent = state === 'ok' ? mmss(recSecs) : 'Hasta 3 minutos';
+  }
+  function recClear(){
+    if(recUrl) URL.revokeObjectURL(recUrl);
+    recBlob = null; recSecs = 0; recUrl = null;
+    $('#recPreview').textContent = '';
+    recUI('idle');
+  }
+  function recStopTracks(){ if(recStream){ recStream.getTracks().forEach(t => t.stop()); recStream = null; } clearInterval(recTimer); }
+  async function recStartFn(){
+    try{
+      recStream = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true, noiseSuppression:true, autoGainControl:true}});
+    }catch(err){
+      const m = $('#noteMsg'); m.className = 'msg err';
+      m.textContent = 'No pudimos usar el micrófono. Revisa el permiso del navegador e inténtalo otra vez.';
+      return;
+    }
+    recClear();
+    recChunks = [];
+    try{ recorder = recType ? new MediaRecorder(recStream, {mimeType:recType, audioBitsPerSecond:64000}) : new MediaRecorder(recStream); }
+    catch{ recorder = new MediaRecorder(recStream); }
+    recorder.ondataavailable = e => { if(e.data && e.data.size) recChunks.push(e.data); };
+    recorder.onstop = () => {
+      recStopTracks();
+      if(recorder.discard){ recorder = null; return; }
+      const type = (recorder.mimeType || recType || 'audio/webm').split(';')[0];
+      recBlob = new Blob(recChunks, {type});
+      recSecs = Math.max(1, Math.min(REC_MAX, Math.round((Date.now() - recStart) / 1000)));
+      recorder = null;
+      if(recBlob.size < 800){ recClear(); return; }
+      recUrl = URL.createObjectURL(recBlob);
+      $('#recPreview').textContent = '';
+      $('#recPreview').appendChild(audioPill(recUrl, recSecs));
+      recUI('ok');
+    };
+    recorder.start(250);
+    recStart = Date.now();
+    recUI('on');
+    recTimer = setInterval(() => {
+      const s = (Date.now() - recStart) / 1000;
+      $('#recTime').textContent = mmss(s) + ' / 3:00';
+      if(s >= REC_MAX && recorder && recorder.state === 'recording') recorder.stop();
+    }, 250);
+  }
+  function recCancel(){
+    if(recorder && recorder.state === 'recording'){ recorder.discard = true; recorder.stop(); }
+    recStopTracks();
+    if(apActive) apActive.pause();
+  }
+  $('#recBtn').addEventListener('click', () => {
+    if(recorder && recorder.state === 'recording') recorder.stop();
+    else recStartFn();
+  });
+  $('#recDel').addEventListener('click', () => { if(apActive) apActive.pause(); recClear(); });
+  const recExt = t => /mp4|m4a|aac/.test(t) ? 'm4a' : /ogg/.test(t) ? 'ogg' : /mpeg/.test(t) ? 'mp3' : 'webm';
+
   const noteSheet = $('#noteSheet');
   let sendingNote = false;
+  noteSheet.addEventListener('close', recCancel);
+  noteSheet.addEventListener('cancel', e => { if(sendingNote) e.preventDefault(); });
   function openNote(){
     try{ $('#noteWho').value = $('#noteWho').value || localStorage.getItem('album-nombre') || ''; }catch{}
     $('#noteMsg').textContent = ''; $('#noteMsg').className = 'msg';
@@ -593,14 +733,24 @@ addEventListener('DOMContentLoaded', () => {
     const name = $('#noteWho').value.trim(), texto = $('#noteText').value.trim();
     const msg = $('#noteMsg');
     if(!name){ $('#noteWho').focus(); msg.className = 'msg err'; msg.textContent = 'Escribe tu nombre.'; return; }
-    if(!texto){ $('#noteText').focus(); msg.className = 'msg err'; msg.textContent = 'Escribe tu mensaje.'; return; }
+    if(recorder && recorder.state === 'recording'){ msg.className = 'msg err'; msg.textContent = 'Termina de grabar la nota de voz antes de enviar.'; return; }
+    if(!texto && !recBlob){ $('#noteText').focus(); msg.className = 'msg err'; msg.textContent = canRec ? 'Escribe un mensaje o graba una nota de voz.' : 'Escribe tu mensaje.'; return; }
     sendingNote = true; $('#noteSend').disabled = true; msg.className = 'msg'; msg.textContent = 'Enviando…';
     try{ localStorage.setItem('album-nombre', name); }catch{}
-    const {data, error} = await db.from('mensajes').insert({invitado:name, texto}).select().single();
+    const row = {invitado:name, texto};
+    if(recBlob){
+      const type = recBlob.type || 'audio/webm';
+      const path = 'a/' + uid() + '.' + recExt(type);
+      const up = await db.storage.from('album').upload(path, recBlob, {contentType:type, upsert:false, cacheControl:'31536000'});
+      if(up.error){ sendingNote = false; $('#noteSend').disabled = false; msg.className = 'msg err'; msg.textContent = 'No se pudo subir la nota de voz. Revisa tu conexión e inténtalo otra vez.'; return; }
+      row.audio = path; row.segundos = recSecs;
+    }
+    const {data, error} = await db.from('mensajes').insert(row).select().single();
     sendingNote = false; $('#noteSend').disabled = false;
     if(error){ msg.className = 'msg err'; msg.textContent = 'No se pudo enviar. Revisa tu conexión e inténtalo otra vez.'; return; }
     addNotes([data]);
     $('#noteText').value = ''; $('#noteChars').textContent = '0 / 600';
+    recClear();
     noteSheet.close();
     toast('¡Gracias, ' + name + '! Tu mensaje ya está en el álbum.');
     $('#notes').scrollIntoView({behavior:'smooth', block:'start'});
@@ -812,7 +962,11 @@ addEventListener('DOMContentLoaded', () => {
   const ico = id => '<svg aria-hidden="true"><use href="#' + id + '"/></svg>';
   const mmss = s => { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
   /* Reproductor propio: sin los controles del navegador, con el estilo del álbum */
-  function player(src, poster){
+  /* Cortar la descarga de un video al cerrarlo o pasar al siguiente (si no, sigue bajando en segundo plano) */
+  function stopMedia(root){
+    root.querySelectorAll('video,audio').forEach(m => { m.dataset.stopped = '1'; m.pause(); m.removeAttribute('src'); m.load(); });
+  }
+  function player(src, poster, q){
     const w = document.createElement('div');
     w.className = 'vp';
     w.innerHTML = '<video playsinline webkit-playsinline preload="metadata"></video>' +
@@ -824,6 +978,7 @@ addEventListener('DOMContentLoaded', () => {
         '<input class="vp-seek" type="range" min="0" max="1000" value="0" step="1" aria-label="Avance del video">' +
         '<span class="vp-time vp-dur">0:00</span>' +
         '<button class="vp-btn vp-mute" type="button" aria-label="Silenciar">' + ico('i-vol') + '</button>' +
+        (q && q.uhd ? '<button class="vp-q" type="button" aria-pressed="false" aria-label="Ver en 4K original">4K</button>' : (q ? '<span class="vp-q vp-q-off" title="Este navegador no reproduce el 4K original; puedes descargarlo">HD</span>' : '')) +
         '<button class="vp-btn vp-fs" type="button" aria-label="Pantalla completa">' + ico('i-full') + '</button>' +
       '</div>';
     const v = w.querySelector('video'), big = w.querySelector('.vp-big'), pp = w.querySelector('.vp-pp');
@@ -874,6 +1029,36 @@ addEventListener('DOMContentLoaded', () => {
       else if(v.webkitEnterFullscreen) v.webkitEnterFullscreen();
     });
     ['pointermove','touchstart'].forEach(ev => w.addEventListener(ev, wake, {passive:true}));
+
+    /* Calidad: arranca en HD (liviano, inmediato) y el botón 4K pasa al original en el mismo punto */
+    const qb = w.querySelector('button.vp-q');
+    if(qb){
+      let is4k = false, slowT;
+      const setQ = (to4k, auto) => {
+        if(to4k === is4k) return;
+        const t = v.currentTime, playing = !v.paused && !v.ended;
+        is4k = to4k;
+        qb.setAttribute('aria-pressed', String(is4k));
+        qb.classList.toggle('on', is4k);
+        qb.setAttribute('aria-label', is4k ? 'Volver a HD' : 'Ver en 4K original');
+        try{ localStorage.setItem('album-calidad', is4k ? '4k' : 'hd'); }catch{}
+        load.hidden = false;
+        v.src = is4k ? q.uhd : q.hd;
+        v.addEventListener('loadedmetadata', () => {
+          if(t) v.currentTime = t;
+          if(playing) v.play().catch(() => {});
+        }, {once:true});
+        if(!auto) toast(is4k ? 'Calidad 4K original' : 'Calidad HD');
+      };
+      qb.addEventListener('click', () => setQ(!is4k));
+      /* Si el 4K no carga o se traba más de 6 s, vuelve solo a HD */
+      v.addEventListener('error', () => { if(v.dataset.stopped) return; if(is4k){ setQ(false, true); toast('El 4K no cargó: seguimos en HD'); } });
+      v.addEventListener('waiting', () => { clearTimeout(slowT); if(is4k) slowT = setTimeout(() => { if(!v.dataset.stopped && is4k && v.readyState < 3){ setQ(false, true); toast('Conexión lenta: pasamos a HD'); } }, 6000); });
+      ['playing','canplay'].forEach(ev => v.addEventListener(ev, () => clearTimeout(slowT)));
+      let pref = ''; try{ pref = localStorage.getItem('album-calidad') || ''; }catch{}
+      const fast = !(navigator.connection && (navigator.connection.saveData || /2g|3g/.test(navigator.connection.effectiveType || '')));
+      if(pref === '4k' && fast) setQ(true, true);
+    }
     return w;
   }
   function showItem(i){
@@ -883,9 +1068,11 @@ addEventListener('DOMContentLoaded', () => {
     const r = list[cur];
     curId = r.id;
     const stage = $('#vStage');
+    stopMedia(stage);
     stage.textContent = '';
     if(r.tipo === 'video'){
-      stage.appendChild(player(videoSrc(r), pub(r.miniatura)));
+      const g = GRANDES[r.ruta];
+      stage.appendChild(g ? player(g.hd, pub(r.miniatura), {hd:g.hd, uhd:hevcOk ? g.uhd : null}) : player(videoSrc(r), pub(r.miniatura)));
     }else{
       const img = new Image();
       img.onerror = () => { img.onerror = null; img.src = pub(r.miniatura); };
@@ -905,7 +1092,7 @@ addEventListener('DOMContentLoaded', () => {
     viewer.showModal();
   }
   $('#vClose').addEventListener('click', () => viewer.close());
-  viewer.addEventListener('close', () => { $('#vStage').textContent = ''; curId = null; });
+  viewer.addEventListener('close', () => { stopMedia($('#vStage')); $('#vStage').textContent = ''; curId = null; });
   $('#vPrev').addEventListener('click', () => showItem(cur - 1));
   $('#vNext').addEventListener('click', () => showItem(cur + 1));
   viewer.addEventListener('keydown', e => {

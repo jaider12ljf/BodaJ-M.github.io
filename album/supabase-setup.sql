@@ -90,3 +90,21 @@ grant select, insert on public.mensajes to anon, authenticated;
 do $$ begin
   alter publication supabase_realtime add table public.mensajes;
 exception when duplicate_object then null; end $$;
+
+-- 4) Notas de voz en los mensajes (carpeta a/ del bucket; máx. 3 minutos)
+alter table public.mensajes add column if not exists audio text
+  check (audio ~ '^a/[0-9a-z-]{8,40}\.(m4a|mp4|webm|ogg|mp3|aac)$');
+alter table public.mensajes add column if not exists segundos int check (segundos between 1 and 180);
+alter table public.mensajes alter column texto set default '';
+alter table public.mensajes drop constraint if exists mensajes_texto_check;
+alter table public.mensajes add constraint mensajes_texto_check
+  check (char_length(texto) <= 600 and (char_length(btrim(texto)) >= 1 or audio is not null));
+update storage.buckets
+  set allowed_mime_types = array['image/jpeg','image/png','image/webp','image/heic','image/heif',
+                                 'video/mp4','video/quicktime','video/webm',
+                                 'audio/mp4','audio/x-m4a','audio/aac','audio/webm','audio/ogg','audio/mpeg']
+  where id = 'album';
+drop policy if exists "album subir" on storage.objects;
+create policy "album subir" on storage.objects
+  for insert to anon, authenticated
+  with check (bucket_id = 'album' and (storage.foldername(name))[1] in ('r','t','a'));
