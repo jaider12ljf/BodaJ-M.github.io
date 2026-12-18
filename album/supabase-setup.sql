@@ -66,3 +66,27 @@ create policy "album subir" on storage.objects
 -- Sin permiso de listar: las fotos se ven solo por su enlace público (bucket público).
 -- Para moderar: marcar "oculto" en la tabla y borrar el archivo en Storage.
 drop policy if exists "album ver" on storage.objects;
+
+-- 3) Mensajes para los novios (libro de firmas). Mismas reglas: ver y escribir, nadie edita ni borra desde la app.
+create table if not exists public.mensajes (
+  id          uuid primary key default gen_random_uuid(),
+  created_at  timestamptz not null default now(),
+  invitado    text not null check (char_length(btrim(invitado)) between 1 and 60),
+  texto       text not null check (char_length(btrim(texto)) between 1 and 600),
+  oculto      boolean not null default false
+);
+create index if not exists mensajes_fecha on public.mensajes (created_at desc);
+drop trigger if exists mensajes_sanear on public.mensajes;
+create trigger mensajes_sanear before insert on public.mensajes
+  for each row execute function public.recuerdos_sanear();
+alter table public.mensajes enable row level security;
+drop policy if exists "ver mensajes" on public.mensajes;
+create policy "ver mensajes" on public.mensajes
+  for select to anon, authenticated using (oculto = false);
+drop policy if exists "escribir mensajes" on public.mensajes;
+create policy "escribir mensajes" on public.mensajes
+  for insert to anon, authenticated with check (oculto = false);
+grant select, insert on public.mensajes to anon, authenticated;
+do $$ begin
+  alter publication supabase_realtime add table public.mensajes;
+exception when duplicate_object then null; end $$;

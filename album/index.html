@@ -172,6 +172,24 @@ dialog::backdrop{background:rgba(10,18,30,.55);-webkit-backdrop-filter:blur(4px)
 .install p b{display:block;font:600 14px/1.3 var(--sans);color:var(--ink)}
 .install .btn{min-height:44px;padding:0 16px;font-size:12px}
 .ios-steps{margin:0;padding-left:20px;line-height:1.9}
+/* Mensajes para los novios */
+.notes{margin:22px 0 0}
+.notes-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding:0 var(--gutter)}
+.notes-head h2{margin:0;font:400 clamp(24px,4.5vw,32px)/1.1 var(--serif)}
+.notes-head h2 span{display:block;font:400 .9em/1 var(--script);color:var(--gold)}
+.notes-head .btn{min-height:44px;padding:0 18px;font-size:12px}
+.notes-row{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:14px var(--gutter) 6px;scrollbar-width:none;overscroll-behavior-x:contain}
+.notes-row::-webkit-scrollbar{display:none}
+.note{position:relative;flex:none;width:min(300px,78vw);scroll-snap-align:start;margin:0;padding:22px 20px 18px;border-radius:18px;background:#fff;border:1px solid var(--line);box-shadow:0 10px 30px -22px rgba(13,24,40,.5);animation:in .6s var(--ease) both}
+.note::before{content:"\201C";position:absolute;right:16px;top:-6px;font:400 64px/1 var(--serif);color:rgba(169,129,74,.28)}
+.note p{margin:0;font:400 italic 16px/1.55 var(--serif);color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:7;-webkit-box-orient:vertical;overflow:hidden}
+.note footer{margin-top:12px;font:400 22px/1.1 var(--script);color:var(--gold-ink)}
+.note small{display:block;margin-top:2px;font:600 10px/1.3 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.note.largo{cursor:pointer}
+.notes-empty{margin:14px var(--gutter) 0;padding:22px;border:1px dashed rgba(169,129,74,.45);border-radius:18px;text-align:center;color:var(--muted)}
+.field textarea{width:100%;min-height:140px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:#fff;font:400 16px/1.5 var(--sans);resize:vertical}
+.field textarea:focus{outline:2px solid var(--gold);outline-offset:1px}
+.chars{display:block;margin-top:6px;text-align:right;font:500 11px/1 var(--sans);color:var(--muted)}
 .toast{position:fixed;left:50%;bottom:96px;z-index:200;transform:translate(-50%,10px);padding:12px 20px;border-radius:999px;background:var(--navy);color:var(--ivory);font:500 14px/1.3 var(--sans);opacity:0;pointer-events:none;transition:opacity .35s,transform .35s}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
@@ -181,6 +199,7 @@ dialog::backdrop{background:rgba(10,18,30,.55);-webkit-backdrop-filter:blur(4px)
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
     <symbol id="i-up" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 15v3.5A2.5 2.5 0 006.5 21h11a2.5 2.5 0 002.5-2.5V15"/></g></symbol>
+    <symbol id="i-pen" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></g></symbol>
     <symbol id="i-cam" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.6"/></g></symbol>
     <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
     <symbol id="i-l" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
@@ -206,6 +225,7 @@ dialog::backdrop{background:rgba(10,18,30,.55);-webkit-backdrop-filter:blur(4px)
   <div class="cta" id="cta">
     <button class="btn btn-gold" type="button" id="pickBtn"><svg aria-hidden="true"><use href="#i-up"/></svg>Subir fotos y videos</button>
     <button class="btn btn-line" type="button" id="camBtn"><svg aria-hidden="true"><use href="#i-cam"/></svg>Tomar foto</button>
+    <button class="btn btn-line" type="button" id="noteBtn"><svg aria-hidden="true"><use href="#i-pen"/></svg>Dejar un mensaje</button>
   </div>
   <input class="sr-only" type="file" id="filePick" accept="image/*,video/*" multiple tabindex="-1">
   <input class="sr-only" type="file" id="fileCam" accept="image/*" capture="environment" tabindex="-1">
@@ -216,6 +236,15 @@ dialog::backdrop{background:rgba(10,18,30,.55);-webkit-backdrop-filter:blur(4px)
   <p><b>Instala el álbum en tu celular</b>Ábrelo como una app, sin buscar el enlace.</p>
   <button class="btn btn-navy" type="button" id="installBtn">Instalar</button>
 </div>
+
+<section class="notes" aria-labelledby="notesT" id="notes" hidden>
+  <div class="notes-head">
+    <h2 id="notesT"><span>Con cariño</span>Mensajes para los novios</h2>
+    <button class="btn btn-ghost" type="button" id="noteBtn2"><svg aria-hidden="true"><use href="#i-pen"/></svg>Escribir</button>
+  </div>
+  <div class="notes-row" id="notesRow" aria-live="polite"></div>
+  <p class="notes-empty" id="notesEmpty" hidden>Sé el primero en dejarles unas palabras a Jhonatan y Manuela.</p>
+</section>
 
 <div class="chips" role="toolbar" aria-label="Filtrar por momento" id="chips">
   <button class="chip" type="button" data-m="" aria-pressed="true">Todos</button>
@@ -274,6 +303,38 @@ dialog::backdrop{background:rgba(10,18,30,.55);-webkit-backdrop-filter:blur(4px)
       <button class="btn btn-ghost" type="button" id="addMore">Agregar más</button>
     </div>
   </form>
+</dialog>
+
+<!-- Escribir mensaje -->
+<dialog class="sheet" id="noteSheet" aria-labelledby="noteT">
+  <form class="sheet-in" id="noteForm" method="dialog">
+    <div class="sheet-head">
+      <h2 id="noteT">Un mensaje para los novios</h2>
+      <button class="x" type="button" id="noteX" aria-label="Cerrar"><svg aria-hidden="true"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="field">
+      <label for="noteWho">Tu nombre</label>
+      <input id="noteWho" autocomplete="name" maxlength="60" placeholder="Ej.: Tía Marta…" required>
+    </div>
+    <div class="field">
+      <label for="noteText">Tu mensaje</label>
+      <textarea id="noteText" maxlength="600" placeholder="Un deseo, un consejo, una bendición…" required></textarea>
+      <span class="chars nums" id="noteChars">0 / 600</span>
+    </div>
+    <p class="msg" id="noteMsg" role="status" aria-live="polite"></p>
+    <button class="btn btn-navy" type="submit" id="noteSend">Enviar mensaje</button>
+  </form>
+</dialog>
+
+<!-- Leer mensaje completo -->
+<dialog class="sheet" id="noteRead" aria-labelledby="noteReadWho">
+  <div class="sheet-in">
+    <div class="sheet-head">
+      <h2 id="noteReadWho" style="font-family:var(--script);color:var(--gold-ink);font-size:32px"></h2>
+      <button class="x" type="button" id="noteReadX" aria-label="Cerrar"><svg aria-hidden="true"><use href="#i-x"/></svg></button>
+    </div>
+    <p id="noteReadText" style="margin:0;font:400 italic 18px/1.6 var(--serif);white-space:pre-wrap;overflow-wrap:anywhere"></p>
+  </div>
 </dialog>
 
 <!-- Visor -->
@@ -467,6 +528,85 @@ addEventListener('DOMContentLoaded', () => {
   document.addEventListener('visibilitychange', refresh);
 
   /* El botón flotante aparece al bajar */
+  /* ---------- Mensajes para los novios ---------- */
+  let notes = [];
+  const fmtNote = new Intl.DateTimeFormat('es-CO', {day:'numeric', month:'short', hour:'numeric', minute:'2-digit'});
+  function noteCard(n){
+    const f = document.createElement('figure');
+    f.className = 'note';
+    const p = document.createElement('p'); p.textContent = n.texto;
+    const ft = document.createElement('footer'); ft.textContent = n.invitado;
+    const sm = document.createElement('small'); sm.textContent = fmtNote.format(new Date(n.created_at));
+    ft.appendChild(sm);
+    f.append(p, ft);
+    if(n.texto.length > 220 || n.texto.split('\n').length > 6){
+      f.classList.add('largo'); f.tabIndex = 0; f.setAttribute('role', 'button');
+      f.setAttribute('aria-label', 'Leer el mensaje completo de ' + n.invitado);
+      const open = () => { $('#noteReadWho').textContent = n.invitado; $('#noteReadText').textContent = n.texto; $('#noteRead').showModal(); };
+      f.addEventListener('click', open);
+      f.addEventListener('keydown', e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); open(); } });
+    }
+    return f;
+  }
+  function renderNotes(){
+    $('#notes').hidden = false;
+    const row = $('#notesRow');
+    row.textContent = '';
+    notes.forEach(n => row.appendChild(noteCard(n)));
+    $('#notesEmpty').hidden = notes.length > 0;
+  }
+  function addNotes(rows){
+    rows = rows.filter(n => !n.oculto && !notes.some(x => x.id === n.id));
+    if(!rows.length) return;
+    notes = rows.concat(notes).sort((a, b) => b.created_at.localeCompare(a.created_at));
+    renderNotes();
+  }
+  async function loadNotes(){
+    const {data, error} = await db.from('mensajes').select('*').order('created_at', {ascending:false}).limit(500);
+    if(error) return; /* si la tabla no está, la sección simplemente no aparece */
+    notes = data; renderNotes();
+  }
+  loadNotes();
+  db.channel('mensajes').on('postgres_changes', {event:'INSERT', schema:'public', table:'mensajes'}, ({new:n}) => addNotes([n])).subscribe();
+  setInterval(async () => {
+    if(document.hidden || !notes) return;
+    let q = db.from('mensajes').select('*').order('created_at', {ascending:false}).limit(100);
+    if(notes[0]) q = q.gt('created_at', notes[0].created_at);
+    const {data} = await q; if(data) addNotes(data);
+  }, 45000);
+
+  const noteSheet = $('#noteSheet');
+  let sendingNote = false;
+  function openNote(){
+    try{ $('#noteWho').value = $('#noteWho').value || localStorage.getItem('album-nombre') || ''; }catch{}
+    $('#noteMsg').textContent = ''; $('#noteMsg').className = 'msg';
+    noteSheet.showModal();
+    ($('#noteWho').value ? $('#noteText') : $('#noteWho')).focus();
+  }
+  $('#noteBtn').addEventListener('click', openNote);
+  $('#noteBtn2').addEventListener('click', openNote);
+  $('#noteX').addEventListener('click', () => { if(!sendingNote) noteSheet.close(); });
+  $('#noteReadX').addEventListener('click', () => $('#noteRead').close());
+  $('#noteText').addEventListener('input', e => { $('#noteChars').textContent = e.target.value.length + ' / 600'; });
+  $('#noteForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const name = $('#noteWho').value.trim(), texto = $('#noteText').value.trim();
+    const msg = $('#noteMsg');
+    if(!name){ $('#noteWho').focus(); msg.className = 'msg err'; msg.textContent = 'Escribe tu nombre.'; return; }
+    if(!texto){ $('#noteText').focus(); msg.className = 'msg err'; msg.textContent = 'Escribe tu mensaje.'; return; }
+    sendingNote = true; $('#noteSend').disabled = true; msg.className = 'msg'; msg.textContent = 'Enviando…';
+    try{ localStorage.setItem('album-nombre', name); }catch{}
+    const {data, error} = await db.from('mensajes').insert({invitado:name, texto}).select().single();
+    sendingNote = false; $('#noteSend').disabled = false;
+    if(error){ msg.className = 'msg err'; msg.textContent = 'No se pudo enviar. Revisa tu conexión e inténtalo otra vez.'; return; }
+    addNotes([data]);
+    $('#noteText').value = ''; $('#noteChars').textContent = '0 / 600';
+    noteSheet.close();
+    toast('¡Gracias, ' + name + '! Tu mensaje ya está en el álbum.');
+    $('#notes').scrollIntoView({behavior:'smooth', block:'start'});
+    $('#notesRow').scrollTo({left:0, behavior:'smooth'});
+  });
+
   const fab = $('#fab');
   new IntersectionObserver(([en]) => { fab.hidden = en.isIntersecting; }).observe($('.hero'));
   fab.addEventListener('click', () => $('#filePick').click());
