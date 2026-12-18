@@ -334,7 +334,7 @@ addEventListener('DOMContentLoaded', () => {
   });
   $('#iosX').addEventListener('click', () => $('#iosSheet').close());
   addEventListener('appinstalled', () => { $('#install').hidden = true; });
-  let items = [], filter = '', loadedAll = false, db = null, base = '';
+  let items = [], filter = '', db = null, base = '';
 
   const toastEl = $('#toast');
   let tt;
@@ -363,6 +363,7 @@ addEventListener('DOMContentLoaded', () => {
     img.src = pub(r.miniatura);
     img.alt = (r.tipo === 'video' ? 'Video' : 'Foto') + ' de ' + r.invitado + ' · ' + MOMENTS[r.momento];
     img.loading = 'lazy';
+    img.onerror = () => { img.style.visibility = 'hidden'; if(!img.height) img.height = 300; };
     img.decoding = 'async';
     if(r.ancho && r.alto){ img.width = 400; img.height = Math.round(400 * r.alto / r.ancho); }
     b.appendChild(img);
@@ -379,40 +380,72 @@ addEventListener('DOMContentLoaded', () => {
     b.addEventListener('click', () => openViewer(r.id));
     return b;
   }
+  /* Se traen todos los datos (son livianos) y se pintan de a PAGE fotos: así el contador
+     muestra el total real y los filtros por momento encuentran también las fotos viejas. */
+  let shown = PAGE;
   function visible(){ return filter ? items.filter(r => r.momento === filter) : items; }
+  function counter(){ $('#count').textContent = items.length ? items.length + (items.length === 1 ? ' recuerdo' : ' recuerdos') : ''; }
   function render(){
     grid.textContent = '';
     const list = visible();
-    list.forEach(r => grid.appendChild(tile(r)));
-    $('#count').textContent = items.length ? items.length + (items.length === 1 ? ' recuerdo' : ' recuerdos') : '';
+    list.slice(0, shown).forEach(r => grid.appendChild(tile(r)));
+    counter();
     show(list.length ? null : 'stateEmpty');
-    $('#moreWrap').hidden = loadedAll || !items.length;
+    $('#moreWrap').hidden = list.length <= shown;
   }
-  async function load(more){
-    const from = more ? items.length : 0;
-    const {data, error} = await db.from('recuerdos').select('*').order('created_at', {ascending:false}).range(from, from + PAGE - 1);
-    if(error){ if(!items.length) show('stateError'); else toast('No se pudieron cargar más recuerdos.'); return; }
-    items = more ? items.concat(data) : data;
-    loadedAll = data.length < PAGE;
+  /* Fotos nuevas: se ponen arriba sin volver a dibujar (ni animar) toda la galería */
+  function addNew(rows){
+    rows = rows.filter(r => !r.oculto && !items.some(x => x.id === r.id));
+    if(!rows.length) return;
+    items = rows.concat(items).sort((a, b) => b.created_at.localeCompare(a.created_at));
+    const fresh = rows.filter(r => !filter || r.momento === filter);
+    if(curId){ const k = visible().findIndex(r => r.id === curId); if(k >= 0) cur = k; }
+    if(grid.children.length){
+      fresh.slice().reverse().forEach(r => grid.prepend(tile(r)));
+      shown += fresh.length;
+      counter();
+      show(null);
+    }else render();
+  }
+  async function load(){
+    const all = [];
+    for(let from = 0; ; from += 1000){
+      const {data, error} = await db.from('recuerdos').select('*').order('created_at', {ascending:false}).range(from, from + 999);
+      if(error){ if(!items.length) show('stateError'); else toast('No se pudo actualizar el álbum.'); return; }
+      all.push(...data);
+      if(data.length < 1000) break;
+    }
+    items = all;
+    loaded = true;
     render();
   }
-  $('#more').addEventListener('click', () => load(true));
-  $('#retry').addEventListener('click', () => load(false));
+  let loaded = false, refreshing = false;
+  async function refresh(){
+    if(!loaded || refreshing || document.hidden || uploading) return;
+    refreshing = true;
+    try{
+      const newest = items[0]?.created_at;
+      let q = db.from('recuerdos').select('*').order('created_at', {ascending:false}).limit(200);
+      if(newest) q = q.gt('created_at', newest);
+      const {data} = await q;
+      if(data) addNew(data);
+    }finally{ refreshing = false; }
+  }
+  $('#more').addEventListener('click', () => { shown += PAGE; render(); });
+  $('#retry').addEventListener('click', () => load());
   $('#chips').addEventListener('click', e => {
     const c = e.target.closest('.chip'); if(!c) return;
     filter = c.dataset.m;
+    shown = PAGE;
     document.querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', String(x === c)));
     render();
   });
-  load(false);
+  load();
 
-  /* Recuerdos nuevos en vivo */
-  db.channel('recuerdos').on('postgres_changes', {event:'INSERT', schema:'public', table:'recuerdos'}, ({new:r}) => {
-    if(r.oculto || items.some(x => x.id === r.id)) return;
-    items.unshift(r);
-    render();
-  }).subscribe();
-  setInterval(() => { if(!document.hidden && !uploading) load(false); }, 60000);
+  /* Recuerdos nuevos en vivo (y cada 30 s por si el canal en vivo no llega) */
+  db.channel('recuerdos').on('postgres_changes', {event:'INSERT', schema:'public', table:'recuerdos'}, ({new:r}) => addNew([r])).subscribe();
+  setInterval(refresh, 30000);
+  document.addEventListener('visibilitychange', refresh);
 
   /* El botón flotante aparece al bajar */
   const fab = $('#fab');
@@ -441,6 +474,7 @@ addEventListener('DOMContentLoaded', () => {
       el.className = 'pv';
       const img = new Image();
       img.alt = '';
+      img.onerror = () => { img.style.visibility = 'hidden'; };
       if(f.type.startsWith('image/')) img.src = URL.createObjectURL(f);
       el.appendChild(img);
       const st = document.createElement('span');
@@ -594,7 +628,7 @@ addEventListener('DOMContentLoaded', () => {
       try{
         const row = await uploadOne(q, name, moment);
         q.done = true; q.el.classList.add('done'); q.st.textContent = 'Listo ✓'; ok++;
-        if(!items.some(x => x.id === row.id)){ items.unshift(row); render(); }
+        addNew([row]);
       }catch(err){
         q.el.classList.add('err'); q.st.textContent = 'Falló'; fail++;
       }
@@ -615,7 +649,7 @@ addEventListener('DOMContentLoaded', () => {
 
   /* ---------- Visor ---------- */
   const viewer = $('#viewer');
-  let cur = 0;
+  let cur = 0, curId = null;
   const ico = id => '<svg aria-hidden="true"><use href="#' + id + '"/></svg>';
   const mmss = s => { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
   /* Reproductor propio: sin los controles del navegador, con el estilo del álbum */
@@ -688,6 +722,7 @@ addEventListener('DOMContentLoaded', () => {
     if(!list.length) return;
     cur = (i + list.length) % list.length;
     const r = list[cur];
+    curId = r.id;
     const stage = $('#vStage');
     stage.textContent = '';
     if(r.tipo === 'video'){
@@ -700,7 +735,9 @@ addEventListener('DOMContentLoaded', () => {
       stage.appendChild(img);
     }
     $('#vWho').textContent = r.invitado;
-    $('#vWhen').textContent = MOMENTS[r.momento] + ' · ' + fmt.format(new Date(r.created_at));
+    $('#vWhen').textContent = MOMENTS[r.momento] + ' · ' + fmt.format(new Date(r.created_at)) + ' · ' + (cur + 1) + ' de ' + list.length;
+    /* Precarga la foto anterior y la siguiente para pasar sin esperas */
+    [cur - 1, cur + 1].forEach(j => { const n = list[(j + list.length) % list.length]; if(n && n.tipo === 'foto') new Image().src = pub(n.ruta); });
   }
   function openViewer(id){
     const i = visible().findIndex(r => r.id === id);
@@ -708,10 +745,16 @@ addEventListener('DOMContentLoaded', () => {
     viewer.showModal();
   }
   $('#vClose').addEventListener('click', () => viewer.close());
-  viewer.addEventListener('close', () => { $('#vStage').textContent = ''; });
+  viewer.addEventListener('close', () => { $('#vStage').textContent = ''; curId = null; });
   $('#vPrev').addEventListener('click', () => showItem(cur - 1));
   $('#vNext').addEventListener('click', () => showItem(cur + 1));
-  viewer.addEventListener('keydown', e => { if(e.key === 'ArrowRight') showItem(cur + 1); if(e.key === 'ArrowLeft') showItem(cur - 1); });
+  viewer.addEventListener('keydown', e => {
+    if(e.target.matches('input')) return;
+    if(e.key === 'ArrowRight') showItem(cur + 1);
+    if(e.key === 'ArrowLeft') showItem(cur - 1);
+    const v = $('#vStage video');
+    if(v && (e.key === ' ' || e.key === 'k')){ e.preventDefault(); v.paused ? v.play().catch(() => {}) : v.pause(); }
+  });
   let tx = null;
   viewer.addEventListener('touchstart', e => { tx = e.changedTouches[0].clientX; }, {passive:true});
   viewer.addEventListener('touchend', e => {
@@ -721,6 +764,9 @@ addEventListener('DOMContentLoaded', () => {
   }, {passive:true});
   $('#vDl').addEventListener('click', async () => {
     const r = visible()[cur];
+    const dl = $('#vDl');
+    if(dl.disabled) return;
+    dl.disabled = true;
     try{
       const res = await fetch(pub(r.ruta));
       const blob = await res.blob();
@@ -729,6 +775,7 @@ addEventListener('DOMContentLoaded', () => {
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 2000);
     }catch{ window.open(pub(r.ruta), '_blank', 'noopener'); }
+    finally{ dl.disabled = false; }
   });
 });
 </script>
