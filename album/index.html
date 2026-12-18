@@ -83,6 +83,9 @@ button{cursor:pointer}
 .tile img{width:100%;height:auto}
 .tile .play{position:absolute;right:8px;top:8px;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:rgba(13,24,40,.6);color:#fff}
 .tile .play svg{width:14px;height:14px}
+.tile .badge{position:absolute;left:8px;top:8px;display:inline-flex;align-items:center;gap:5px;padding:5px 9px 5px 7px;border-radius:999px;background:rgba(13,24,40,.72);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border:1px solid rgba(230,207,159,.55);color:var(--champ);font:600 9.5px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase}
+.tile .badge svg{width:11px;height:11px}
+.v-meta .badge{display:inline-block;margin-left:8px;padding:3px 8px;border-radius:999px;border:1px solid rgba(230,207,159,.5);color:var(--champ);font:600 9.5px/1.4 var(--sans);letter-spacing:.12em;text-transform:uppercase;vertical-align:middle}
 .tile .who{position:absolute;left:0;right:0;bottom:0;padding:22px 10px 8px;background:linear-gradient(180deg,transparent,rgba(13,24,40,.7));color:#fff;font:500 11px/1.3 var(--sans);text-align:left;opacity:0;transition:opacity .3s}
 .tile:hover .who,.tile:focus-visible .who{opacity:1}
 .more{display:flex;justify-content:center;padding:0 var(--gutter) 120px;margin-top:-90px}
@@ -183,6 +186,7 @@ dialog::backdrop{background:rgba(10,18,30,.55);-webkit-backdrop-filter:blur(4px)
     <symbol id="i-l" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-r" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-dl" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12M7 11l5 5 5-5M5 20h14"/></g></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z" fill="currentColor"/></symbol>
     <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></symbol>
     <symbol id="i-pause" viewBox="0 0 24 24"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor"/></symbol>
     <symbol id="i-vol" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 010 6M18 6.5a7.5 7.5 0 010 11"/></g></symbol>
@@ -356,6 +360,9 @@ addEventListener('DOMContentLoaded', () => {
   const hevcOk = (() => { try{ return !!document.createElement('video').canPlayType('video/mp4; codecs="hvc1"'); }catch{ return false; } })();
   const videoSrc = r => { const g = GRANDES[r.ruta]; return g ? (hevcOk ? g.original : g.h264) : pub(r.ruta); };
   const original = r => (GRANDES[r.ruta] || {}).original || pub(r.ruta);
+  /* Lo que sube el equipo (tomas de dron) lleva sello propio */
+  const esAdmin = r => /^r\/dron-/.test(r.ruta);
+  const sello = r => r.tipo === 'video' ? 'Admin · Dron 4K' : 'Admin · Dron';
 
   /* ---------- Galería ---------- */
   const fmt = new Intl.DateTimeFormat('es-CO', {day:'numeric', month:'short', hour:'numeric', minute:'2-digit'});
@@ -377,6 +384,13 @@ addEventListener('DOMContentLoaded', () => {
       p.className = 'play';
       p.innerHTML = '<svg aria-hidden="true"><use href="#i-play"/></svg>';
       b.appendChild(p);
+    }
+    if(esAdmin(r)){
+      const bd = document.createElement('span');
+      bd.className = 'badge';
+      bd.innerHTML = '<svg aria-hidden="true"><use href="#i-star"/></svg>';
+      bd.append(sello(r));
+      b.appendChild(bd);
     }
     const who = document.createElement('span');
     who.className = 'who';
@@ -740,6 +754,7 @@ addEventListener('DOMContentLoaded', () => {
       stage.appendChild(img);
     }
     $('#vWho').textContent = r.invitado;
+    if(esAdmin(r)){ const bd = document.createElement('span'); bd.className = 'badge'; bd.textContent = sello(r); $('#vWho').appendChild(bd); }
     $('#vWhen').textContent = MOMENTS[r.momento] + ' · ' + fmt.format(new Date(r.created_at)) + ' · ' + (cur + 1) + ' de ' + list.length;
     /* Precarga la foto anterior y la siguiente para pasar sin esperas */
     [cur - 1, cur + 1].forEach(j => { const n = list[(j + list.length) % list.length]; if(n && n.tipo === 'foto') new Image().src = pub(n.ruta); });
