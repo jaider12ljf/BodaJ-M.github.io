@@ -563,7 +563,7 @@ addEventListener('DOMContentLoaded', () => {
   }
   async function loadNotes(){
     const {data, error} = await db.from('mensajes').select('*').order('created_at', {ascending:false}).limit(500);
-    if(error) return; /* si la tabla no está, la sección simplemente no aparece */
+    if(error){ setTimeout(loadNotes, 20000); return; } /* si falla, la sección espera y reintenta */
     notes = data; renderNotes();
   }
   loadNotes();
