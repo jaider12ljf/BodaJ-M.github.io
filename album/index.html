@@ -499,7 +499,7 @@ addEventListener('DOMContentLoaded', () => {
   function videoThumb(file){
     return new Promise(resolve => {
       const v = document.createElement('video');
-      v.muted = true; v.playsInline = true; v.preload = 'metadata';
+      v.muted = true; v.playsInline = true; v.preload = 'auto'; v.setAttribute('playsinline', '');
       const url = URL.createObjectURL(file);
       const fail = () => { URL.revokeObjectURL(url); resolve(null); };
       v.onerror = fail;
@@ -511,7 +511,7 @@ addEventListener('DOMContentLoaded', () => {
         c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
         c.toBlob(b => { URL.revokeObjectURL(url); resolve(b ? {blob:b, w:v.videoWidth, h:v.videoHeight} : null); }, 'image/jpeg', .8);
       };
-      v.src = url;
+      v.src = url; v.load();
       setTimeout(fail, 15000);
     });
   }
